@@ -11,7 +11,7 @@ class Question extends Model
     protected $fillable = [
         'subject_id',
         'topic_id',
-        'question_text',
+        'question',
         'explanation',
         'marks',
         'negative_marks',
@@ -40,7 +40,7 @@ class Question extends Model
 
     public function options(): HasMany
     {
-        return $this->hasMany(QuestionOption::class)
-            ->orderBy('sort_order');
+        return $this->hasMany(QuestionOption::class);
+            //->orderBy('sort_order');
     }
 }
