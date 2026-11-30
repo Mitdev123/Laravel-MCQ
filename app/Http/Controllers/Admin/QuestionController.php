@@ -18,7 +18,7 @@ class QuestionController extends Controller
     {
         $questions = Question::with(['subject', 'topic', 'options'])
             ->when($request->filled('search'), function ($query) use ($request) {
-                $query->where('question_text', 'like', '%' .
+                $query->where('question', 'like', '%' .
                     $request->search . '%');
             })
             ->when($request->filled('subject_id'), function ($query) use ($request) {
@@ -51,39 +51,22 @@ public function create()
 
    
 
+
 public function store(Request $request)
 {
-    $data = $request->validate([
-        'subject_id' => 'required|exists:subjects,id',
-        'question_text' => 'required|string|max:20000',
-        'explanation' => 'nullable|string',
-        'difficulty' => 'required|in:easy,medium,hard',
-        'is_active' => 'required|boolean',
-
-        'options' => 'required|array|min:2|max:10',
-        'options.*.option_label' => 'required|string|max:5',
-        'options.*.option_text' => 'required|string|max:5000',
-        'options.*.is_correct' => 'nullable|boolean',
-    ]);
-
-    $correctCount = collect($data['options'])
-        ->filter(fn ($option) => !empty($option['is_correct']))
-        ->count();
-
-    if ($correctCount < 1) {
-        return back()->withErrors([
-            'options' => 'Please select at least one correct answer.'
-        ])->withInput();
-    }
+    $data = $this->validateQuestion($request);
 
     DB::transaction(function () use ($data) {
 
         $question = Question::create([
             'subject_id' => $data['subject_id'],
-            'question' => $data['question_text'],
+            'topic_id' => $data['topic_id'] ?? null,
+            'question' => $data['question'],
             'explanation' => $data['explanation'] ?? null,
-            'difficulty' => $data['difficulty'],
-            'status' => $data['is_active'],
+            'marks' => $data['marks'],
+            'negative_marks' => $data['negative_marks'],
+            'question_type' => $data['question_type'],
+            'is_active' => $data['is_active'],
         ]);
 
         $this->saveOptions($question, $data['options']);
@@ -93,6 +76,7 @@ public function store(Request $request)
         ->route('admin.questions.index')
         ->with('success', 'Question created successfully!');
 }
+
 
 
     public function show(Question $question)
@@ -127,7 +111,7 @@ public function store(Request $request)
             $question->update([
                 'subject_id' => $data['subject_id'],
                 'topic_id' => $data['topic_id'] ?? null,
-                'question_text' => $data['question_text'],
+                'question' => $data['question'],
                 'explanation' => $data['explanation'] ?? null,
                 'marks' => $data['marks'],
                 'negative_marks' => $data['negative_marks'],
@@ -172,7 +156,7 @@ public function store(Request $request)
                     )),
             ],
 
-            'question_text' => [
+            'question' => [
                 'required',
                 'string',
                 'max:20000',

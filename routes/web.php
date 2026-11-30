@@ -114,10 +114,10 @@ Route::middleware('auth')->group(function () {
     ->group(function () {
 
         // Question Excel Import
-        Route::get(
-            'questions/import',
-            [QuestionImportController::class, 'index']
-        )->name('questions.import');
+        // Route::get(
+        //     'questions/import',
+        //     [QuestionImportController::class, 'index']
+        // )->name('questions.import');
 
         Route::get(
             'questions/import/template',
@@ -145,9 +145,12 @@ Route::middleware('auth')->group(function () {
         )->name('questions.import.cancel');
 
         // Question CRUD
-        //Route::resource('questions', QuestionController::class);
+        Route::resource('questions', QuestionController::class);
 
     });
+
+
+
 });
 
 require __DIR__.'/auth.php';

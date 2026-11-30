@@ -47,7 +47,7 @@
         <textarea name="question"
                   class="form-control mb-3"
                   rows="3"
-                  required>{{ old('question_text') }}</textarea>
+                  required>{{ old('question') }}</textarea>
 
         {{-- Question Type --}}
         <label class="form-label">Question Type</label>
