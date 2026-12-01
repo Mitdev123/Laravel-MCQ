@@ -26,8 +26,20 @@ jobs:
           extensions: mbstring, dom, fileinfo, mysql, sqlite3
           coverage: none
 
-      - name: Install dependencies
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install Composer dependencies
         run: composer install --prefer-dist --no-progress
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
 
       - name: Prepare environment
         run: |
@@ -35,9 +47,7 @@ jobs:
           php artisan key:generate
 
       - name: Run migrations
-        run: |
-          touch database/database.sqlite
-          php artisan migrate --database=sqlite --force
+        run: php artisan migrate --force
         env:
           DB_CONNECTION: sqlite
           DB_DATABASE: database/database.sqlite
