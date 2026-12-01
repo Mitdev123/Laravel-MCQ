@@ -48,12 +48,12 @@ class User extends Authenticatable
     }
 
     public function attempts()
-{
-    return $this->hasMany(Attempt::class);
-}
+    {
+        return $this->hasMany(Attempt::class);
+    }
 
-public function isAdmin(): bool
-{
-    return $this->role === 'admin';
-}
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
 }

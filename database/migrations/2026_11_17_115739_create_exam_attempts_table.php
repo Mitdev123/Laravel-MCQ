@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('exam_attempts')) {
+        if (! Schema::hasTable('exam_attempts')) {
             Schema::create('exam_attempts', function (Blueprint $table) {
                 $table->id();
 
@@ -33,7 +33,7 @@ return new class extends Migration
                 $table->enum('status', [
                     'in_progress',
                     'submitted',
-                    'expired'
+                    'expired',
                 ])->default('in_progress');
 
                 $table->timestamps();

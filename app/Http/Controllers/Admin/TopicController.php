@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Topic;
 use App\Models\Subject;
+use App\Models\Topic;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class TopicController extends Controller
 {

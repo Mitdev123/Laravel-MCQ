@@ -41,6 +41,6 @@ class Question extends Model
     public function options(): HasMany
     {
         return $this->hasMany(QuestionOption::class);
-            //->orderBy('sort_order');
+        // ->orderBy('sort_order');
     }
 }

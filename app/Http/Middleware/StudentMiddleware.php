@@ -10,7 +10,7 @@ class StudentMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!$request->user() ||
+        if (! $request->user() ||
             $request->user()->role !== 'student') {
             abort(403, 'Student access only.');
         }

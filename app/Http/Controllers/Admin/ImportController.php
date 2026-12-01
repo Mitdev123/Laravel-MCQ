@@ -21,7 +21,7 @@ class ImportController extends Controller
         ]);
 
         Excel::import(
-            new QuestionsImport(),
+            new QuestionsImport,
             $request->file('file')
         );
 

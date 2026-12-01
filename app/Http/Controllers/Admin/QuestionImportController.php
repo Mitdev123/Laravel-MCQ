@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Imports\QuestionsImport;
 use App\Models\Question;
 use App\Models\QuestionImportBatch;
-use App\Models\QuestionOption;
 use App\Models\Subject;
 use App\Models\Topic;
 use Illuminate\Http\Request;
@@ -39,7 +38,7 @@ class QuestionImportController extends Controller
         ]);
 
         try {
-            $import = new QuestionsImport();
+            $import = new QuestionsImport;
 
             Excel::import($import, $request->file('file'));
 
@@ -105,7 +104,7 @@ class QuestionImportController extends Controller
                 $topic = null;
                 $errors = [];
 
-                if ($subject && !empty($data['topic'])) {
+                if ($subject && ! empty($data['topic'])) {
                     $topic = Topic::where('subject_id', $subject->id)
                         ->whereRaw(
                             'LOWER(name) = ?',
@@ -139,14 +138,14 @@ class QuestionImportController extends Controller
                     );
                 }
 
-                if (!$subject) {
+                if (! $subject) {
                     $errors[] = 'Subject does not exist.';
                 }
 
                 if (
-                    !empty($data['topic']) &&
+                    ! empty($data['topic']) &&
                     $subject &&
-                    !$topic
+                    ! $topic
                 ) {
                     $errors[] = 'Topic does not exist under the selected subject.';
                 }
@@ -155,7 +154,7 @@ class QuestionImportController extends Controller
                     $errors[] = 'At least two options are required.';
                 }
 
-                if (!empty(array_diff($correctAnswers, array_keys($options)))) {
+                if (! empty(array_diff($correctAnswers, array_keys($options)))) {
                     $errors[] = 'Correct answer contains an invalid option label.';
                 }
 
@@ -167,12 +166,12 @@ class QuestionImportController extends Controller
                     $errors[] = 'Multiple questions need at least one correct answer.';
                 }
 
-                if (!in_array($type, ['single', 'multiple'], true)) {
+                if (! in_array($type, ['single', 'multiple'], true)) {
                     $errors[] = 'Invalid question type.';
                 }
 
                 $duplicateKey = ($subject?->id ?? 'unknown')
-                    . '|' . $normalizedQuestion;
+                    .'|'.$normalizedQuestion;
 
                 $duplicate = false;
 
@@ -277,7 +276,7 @@ class QuestionImportController extends Controller
 
         $rows = collect($batch->preview_data);
 
-        if (!$rows->contains(fn ($row) => $row['valid'] === true)) {
+        if (! $rows->contains(fn ($row) => $row['valid'] === true)) {
             return back()->withErrors([
                 'import' => 'There are no valid questions to import.',
             ]);
@@ -309,21 +308,21 @@ class QuestionImportController extends Controller
 
                 foreach ($rows as $row) {
 
-                    if (!$row['valid']) {
+                    if (! $row['valid']) {
                         continue;
                     }
 
                     $subject = Subject::find($row['subject_id']);
 
-                    if (!$subject) {
+                    if (! $subject) {
                         throw ValidationException::withMessages([
                             'import' => 'A selected subject no longer exists.',
                         ]);
                     }
 
                     if (
-                        !empty($row['topic_id']) &&
-                        !Topic::where('id', $row['topic_id'])
+                        ! empty($row['topic_id']) &&
+                        ! Topic::where('id', $row['topic_id'])
                             ->where('subject_id', $subject->id)
                             ->exists()
                     ) {
@@ -413,50 +412,50 @@ class QuestionImportController extends Controller
     }
 
     public function template()
-{
-    $headers = [
-        'subject',
-        'topic',
-        'question',
-        'option_a',
-        'option_b',
-        'option_c',
-        'option_d',
-        'correct_answer',
-        'explanation',
-        'marks',
-        'negative_marks',
-        'question_type',
-    ];
+    {
+        $headers = [
+            'subject',
+            'topic',
+            'question',
+            'option_a',
+            'option_b',
+            'option_c',
+            'option_d',
+            'correct_answer',
+            'explanation',
+            'marks',
+            'negative_marks',
+            'question_type',
+        ];
 
-    return response()->streamDownload(function () use ($headers) {
+        return response()->streamDownload(function () use ($headers) {
 
-        $output = fopen('php://output', 'w');
+            $output = fopen('php://output', 'w');
 
-        // Excel-compatible UTF-8 CSV.
-        fwrite($output, "\xEF\xBB\xBF");
+            // Excel-compatible UTF-8 CSV.
+            fwrite($output, "\xEF\xBB\xBF");
 
-        fputcsv($output, $headers);
+            fputcsv($output, $headers);
 
-        fputcsv($output, [
-            'Mathematics',
-            'Algebra',
-            'What is 2 + 2?',
-            '3',
-            '4',
-            '5',
-            '6',
-            'B',
-            'Basic addition',
-            '1',
-            '0.25',
-            'single',
+            fputcsv($output, [
+                'Mathematics',
+                'Algebra',
+                'What is 2 + 2?',
+                '3',
+                '4',
+                '5',
+                '6',
+                'B',
+                'Basic addition',
+                '1',
+                '0.25',
+                'single',
+            ]);
+
+            fclose($output);
+
+        }, 'mcq-question-import-template.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
-
-        fclose($output);
-
-    }, 'mcq-question-import-template.csv', [
-        'Content-Type' => 'text/csv; charset=UTF-8',
-    ]);
-}
+    }
 }

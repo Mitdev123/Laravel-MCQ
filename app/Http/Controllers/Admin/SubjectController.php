@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Subject;
 use App\Models\Category;
+use App\Models\Subject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -52,7 +52,7 @@ class SubjectController extends Controller
     public function update(Request $request, Subject $subject)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:255|unique:subjects,name,' . $subject->id,
+            'name' => 'required|string|max:255|unique:subjects,name,'.$subject->id,
             'description' => 'nullable|string',
             'category_id' => 'required|exists:categories,id',
         ]);
@@ -69,7 +69,7 @@ class SubjectController extends Controller
     {
         if ($subject->questions()->exists() || $subject->exams()->exists()) {
             return back()->withErrors([
-                'subject' => 'Cannot delete a subject containing questions or exams.'
+                'subject' => 'Cannot delete a subject containing questions or exams.',
             ]);
         }
 

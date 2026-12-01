@@ -16,7 +16,7 @@ class Attempt extends Model
         'correct_answers',
         'wrong_answers',
         'unanswered',
-        'status'
+        'status',
     ];
 
     protected function casts(): array

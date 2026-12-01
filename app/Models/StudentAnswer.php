@@ -11,7 +11,7 @@ class StudentAnswer extends Model
         'question_id',
         'option_id',
         'is_correct',
-        'marks_awarded'
+        'marks_awarded',
     ];
 
     protected $casts = [

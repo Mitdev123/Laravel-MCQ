@@ -10,20 +10,20 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('question_options', function (Blueprint $table) {
-        $table->id();
+    {
+        Schema::create('question_options', function (Blueprint $table) {
+            $table->id();
 
-        $table->foreignId('question_id')
-              ->constrained('questions')
-              ->cascadeOnDelete();
+            $table->foreignId('question_id')
+                ->constrained('questions')
+                ->cascadeOnDelete();
 
-        $table->text('option_text');
-        $table->boolean('is_correct')->default(false);
+            $table->text('option_text');
+            $table->boolean('is_correct')->default(false);
 
-        $table->timestamps();
-    });
-}
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

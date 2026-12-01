@@ -12,34 +12,34 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('attempts', function (Blueprint $table) {
-    $table->id();
+            $table->id();
 
-    $table->foreignId('user_id')
-        ->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')
+                ->constrained()->cascadeOnDelete();
 
-    $table->foreignId('exam_id')
-        ->constrained()->cascadeOnDelete();
+            $table->foreignId('exam_id')
+                ->constrained()->cascadeOnDelete();
 
-    $table->dateTime('started_at');
+            $table->dateTime('started_at');
 
-    $table->dateTime('expires_at');
+            $table->dateTime('expires_at');
 
-    $table->dateTime('submitted_at')->nullable();
+            $table->dateTime('submitted_at')->nullable();
 
-    $table->decimal('score', 10, 2)->default(0);
+            $table->decimal('score', 10, 2)->default(0);
 
-    $table->unsignedInteger('correct_answers')->default(0);
+            $table->unsignedInteger('correct_answers')->default(0);
 
-    $table->unsignedInteger('wrong_answers')->default(0);
+            $table->unsignedInteger('wrong_answers')->default(0);
 
-    $table->unsignedInteger('unanswered')->default(0);
+            $table->unsignedInteger('unanswered')->default(0);
 
-    $table->string('status')->default('in_progress');
+            $table->string('status')->default('in_progress');
 
-    $table->timestamps();
+            $table->timestamps();
 
-    $table->index(['user_id', 'exam_id']);
-});
+            $table->index(['user_id', 'exam_id']);
+        });
     }
 
     /**

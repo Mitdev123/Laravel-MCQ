@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Question;
 use App\Models\Subject;
-use App\Models\Category;
 use App\Models\Topic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,8 +18,8 @@ class QuestionController extends Controller
     {
         $questions = Question::with(['subject', 'topic', 'options'])
             ->when($request->filled('search'), function ($query) use ($request) {
-                $query->where('question', 'like', '%' .
-                    $request->search . '%');
+                $query->where('question', 'like', '%'.
+                    $request->search.'%');
             })
             ->when($request->filled('subject_id'), function ($query) use ($request) {
                 $query->where('subject_id', $request->subject_id);
@@ -36,48 +36,41 @@ class QuestionController extends Controller
         ));
     }
 
-    
+    public function create()
+    {
+        $subjects = Subject::orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
 
-public function create()
-{
-    $subjects = Subject::orderBy('name')->get();
-    $categories = Category::orderBy('name')->get();
+        return view('admin.questions.create', compact(
+            'subjects',
+            'categories'
+        ));
+    }
 
-    return view('admin.questions.create', compact(
-        'subjects',
-        'categories'
-    ));
-}
+    public function store(Request $request)
+    {
+        $data = $this->validateQuestion($request);
 
-   
+        DB::transaction(function () use ($data) {
 
+            $question = Question::create([
+                'subject_id' => $data['subject_id'],
+                'topic_id' => $data['topic_id'] ?? null,
+                'question' => $data['question'],
+                'explanation' => $data['explanation'] ?? null,
+                'marks' => $data['marks'],
+                'negative_marks' => $data['negative_marks'],
+                'question_type' => $data['question_type'],
+                'is_active' => $data['is_active'],
+            ]);
 
-public function store(Request $request)
-{
-    $data = $this->validateQuestion($request);
+            $this->saveOptions($question, $data['options']);
+        });
 
-    DB::transaction(function () use ($data) {
-
-        $question = Question::create([
-            'subject_id' => $data['subject_id'],
-            'topic_id' => $data['topic_id'] ?? null,
-            'question' => $data['question'],
-            'explanation' => $data['explanation'] ?? null,
-            'marks' => $data['marks'],
-            'negative_marks' => $data['negative_marks'],
-            'question_type' => $data['question_type'],
-            'is_active' => $data['is_active'],
-        ]);
-
-        $this->saveOptions($question, $data['options']);
-    });
-
-    return redirect()
-        ->route('admin.questions.index')
-        ->with('success', 'Question created successfully!');
-}
-
-
+        return redirect()
+            ->route('admin.questions.index')
+            ->with('success', 'Question created successfully!');
+    }
 
     public function show(Question $question)
     {
@@ -219,8 +212,7 @@ public function store(Request $request)
         ]);
 
         $correctCount = collect($data['options'])
-            ->filter(fn ($option) =>
-                (bool) ($option['is_correct'] ?? false)
+            ->filter(fn ($option) => (bool) ($option['is_correct'] ?? false)
             )
             ->count();
 

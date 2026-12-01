@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\Exam;
-use App\Models\Question;
 use App\Models\Attempt;
 use App\Models\AttemptAnswer;
+use App\Models\Exam;
+use App\Models\Question;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 
 class ExamController extends Controller
 {
@@ -171,7 +170,7 @@ class ExamController extends Controller
 
                 $question = $answer->question;
 
-                if (!$answer->selected_answer) {
+                if (! $answer->selected_answer) {
                     $unanswered++;
                     $awarded = 0;
                     $isCorrect = false;

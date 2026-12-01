@@ -28,7 +28,7 @@ return new class extends Migration
             $table->enum('status', [
                 'pending',
                 'completed',
-                'cancelled'
+                'cancelled',
             ])->default('pending');
 
             $table->timestamp('expires_at')->nullable();

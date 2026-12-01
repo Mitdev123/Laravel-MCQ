@@ -4,10 +4,10 @@ namespace App\Imports;
 
 use App\Models\Question;
 use App\Models\Subject;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Illuminate\Support\Collection;
 
 class QuestionsImport implements ToCollection, WithHeadingRow
 {
@@ -25,7 +25,7 @@ class QuestionsImport implements ToCollection, WithHeadingRow
                 trim($row['subject'])
             )->first();
 
-            if (!$subject) {
+            if (! $subject) {
                 continue;
             }
 
@@ -34,8 +34,7 @@ class QuestionsImport implements ToCollection, WithHeadingRow
                 $row['option_b'] ?? null,
                 $row['option_c'] ?? null,
                 $row['option_d'] ?? null,
-            ])->filter(fn ($value) =>
-                $value !== null && trim((string) $value) !== ''
+            ])->filter(fn ($value) => $value !== null && trim((string) $value) !== ''
             )->values();
 
             if ($options->count() < 2) {
@@ -55,7 +54,7 @@ class QuestionsImport implements ToCollection, WithHeadingRow
             };
 
             if ($correctIndex < 0 ||
-                !$options->has($correctIndex)) {
+                ! $options->has($correctIndex)) {
                 continue;
             }
 
@@ -70,13 +69,13 @@ class QuestionsImport implements ToCollection, WithHeadingRow
                     'question' => $row['question'],
                     'explanation' => $row['explanation'] ?? null,
                     'difficulty' => $row['difficulty'] ?? 'medium',
-                    'status' => true
+                    'status' => true,
                 ]);
 
                 foreach ($options as $index => $option) {
                     $question->options()->create([
                         'option_text' => $option,
-                        'is_correct' => $index === $correctIndex
+                        'is_correct' => $index === $correctIndex,
                     ]);
                 }
             });

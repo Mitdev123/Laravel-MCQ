@@ -12,17 +12,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('options', function (Blueprint $table) {
-    $table->id();
+            $table->id();
 
-    $table->foreignId('question_id')
-        ->constrained()->cascadeOnDelete();
+            $table->foreignId('question_id')
+                ->constrained()->cascadeOnDelete();
 
-    $table->longText('option_text');
+            $table->longText('option_text');
 
-    $table->boolean('is_correct')->default(false);
+            $table->boolean('is_correct')->default(false);
 
-    $table->timestamps();
-});
+            $table->timestamps();
+        });
     }
 
     /**

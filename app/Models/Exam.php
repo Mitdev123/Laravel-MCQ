@@ -18,7 +18,7 @@ class Exam extends Model
         'starts_at',
         'ends_at',
         'type',
-        'status'
+        'status',
     ];
 
     protected $casts = [

@@ -18,18 +18,18 @@ class ExamScoringService
 
             if ($attempt->status !== 'in_progress') {
                 throw ValidationException::withMessages([
-                    'exam' => 'This examination has already been submitted.'
+                    'exam' => 'This examination has already been submitted.',
                 ]);
             }
 
             $exam = $attempt->exam;
 
             $questionIds = DB::table('attempt_questions')
-    ->where('attempt_id', $attempt->id)
-    ->orderBy('position')
-    ->pluck('question_id')
-    ->map(fn ($id) => (int) $id)
-    ->all();
+                ->where('attempt_id', $attempt->id)
+                ->orderBy('position')
+                ->pluck('question_id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
 
             $score = 0;
             $correct = 0;
@@ -52,20 +52,20 @@ class ExamScoringService
                     )
                     : null;
 
-                if ($optionId && !$option) {
+                if ($optionId && ! $option) {
                     throw ValidationException::withMessages([
-                        'answers' => 'An invalid answer was submitted.'
+                        'answers' => 'An invalid answer was submitted.',
                     ]);
                 }
 
                 if (now()->gte($attempt->expires_at)) {
-    $answers = [];
-}
+                    $answers = [];
+                }
 
                 $marks = 0;
                 $isCorrect = false;
 
-                if (!$option) {
+                if (! $option) {
                     $unanswered++;
                 } elseif ($option->is_correct) {
                     $correct++;
@@ -83,7 +83,7 @@ class ExamScoringService
                     [
                         'option_id' => $option?->id,
                         'is_correct' => $isCorrect,
-                        'marks_awarded' => $marks
+                        'marks_awarded' => $marks,
                     ]
                 );
             }
@@ -94,7 +94,7 @@ class ExamScoringService
                 'wrong_answers' => $wrong,
                 'unanswered' => $unanswered,
                 'submitted_at' => now(),
-                'status' => 'submitted'
+                'status' => 'submitted',
             ]);
 
             return $attempt->fresh();

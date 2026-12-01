@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Models\Question;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\Question;
+use App\Models\User;
 
 class DashboardController extends Controller
 {

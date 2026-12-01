@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AttemptAnswer;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
-use App\Models\AttemptAnswer;
 use App\Models\Question;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -113,7 +113,7 @@ class ExamController extends Controller
             ->flip();
 
         $questions = $questions->sortBy(
-            fn($q) => $ordered[$q->id]
+            fn ($q) => $ordered[$q->id]
         )->values();
 
         return view('student.exams.take', compact(
@@ -128,7 +128,7 @@ class ExamController extends Controller
         if ($attempt->status !== 'in_progress' ||
             now()->gte($attempt->expires_at)) {
             return response()->json([
-                'message' => 'Exam expired or submitted.'
+                'message' => 'Exam expired or submitted.',
             ], 403);
         }
 
@@ -198,7 +198,7 @@ class ExamController extends Controller
 
                 $total += $marks;
 
-                if (!$answer->selected_option_id) {
+                if (! $answer->selected_option_id) {
                     $unanswered++;
                     $awarded = 0;
                     $isCorrect = false;

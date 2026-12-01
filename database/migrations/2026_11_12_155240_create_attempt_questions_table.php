@@ -12,18 +12,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('attempt_questions', function (Blueprint $table) {
-    $table->id();
+            $table->id();
 
-    $table->foreignId('attempt_id')
-        ->constrained()->cascadeOnDelete();
+            $table->foreignId('attempt_id')
+                ->constrained()->cascadeOnDelete();
 
-    $table->foreignId('question_id')
-        ->constrained()->cascadeOnDelete();
+            $table->foreignId('question_id')
+                ->constrained()->cascadeOnDelete();
 
-    $table->unsignedInteger('position');
+            $table->unsignedInteger('position');
 
-    $table->unique(['attempt_id', 'question_id']);
-});
+            $table->unique(['attempt_id', 'question_id']);
+        });
     }
 
     /**

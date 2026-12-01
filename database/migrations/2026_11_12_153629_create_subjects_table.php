@@ -12,14 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('subjects', function (Blueprint $table) {
-    $table->id();
-    $table->foreignId('category_id')
-        ->constrained()->cascadeOnDelete();
+            $table->id();
+            $table->foreignId('category_id')
+                ->constrained()->cascadeOnDelete();
 
-    $table->string('name');
-    $table->boolean('status')->default(true);
-    $table->timestamps();
-});
+            $table->string('name');
+            $table->boolean('status')->default(true);
+            $table->timestamps();
+        });
     }
 
     /**

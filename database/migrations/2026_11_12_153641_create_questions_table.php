@@ -12,23 +12,23 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('questions', function (Blueprint $table) {
-    $table->id();
+            $table->id();
 
-    $table->foreignId('subject_id')
-        ->constrained()->cascadeOnDelete();
+            $table->foreignId('subject_id')
+                ->constrained()->cascadeOnDelete();
 
-    $table->longText('question');
+            $table->longText('question');
 
-    $table->longText('explanation')->nullable();
+            $table->longText('explanation')->nullable();
 
-    $table->string('difficulty')->default('medium');
+            $table->string('difficulty')->default('medium');
 
-    $table->boolean('status')->default(true);
+            $table->boolean('status')->default(true);
 
-    $table->timestamps();
+            $table->timestamps();
 
-    $table->index(['subject_id', 'status']);
-});
+            $table->index(['subject_id', 'status']);
+        });
     }
 
     /**
