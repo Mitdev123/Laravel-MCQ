@@ -14,12 +14,18 @@ class ExamController extends Controller
 {
     public function index()
     {
-        $exams = Exam::with('subject')
-            ->where('status', true)
-            ->where('is_practice', false)
-            ->latest()->paginate(12);
+        $exams = \App\Models\Exam::with('subject')
+            ->latest()
+            ->paginate(20);
 
-        return view('student.exams.index', compact('exams'));
+        return view('admin.exams.index', compact('exams'));
+    }
+
+    public function create()
+    {
+        $subjects = \App\Models\Subject::all();
+
+        return view('admin.exams.create', compact('subjects'));
     }
 
     public function start(Exam $exam)
