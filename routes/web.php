@@ -162,6 +162,17 @@ Route::middleware('auth')->group(function () {
 
     });
 
+    Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::resource('exams',
+            \App\Http\Controllers\Admin\ExamController::class
+        );
+
+    });
+
 });
 
 require __DIR__.'/auth.php';
