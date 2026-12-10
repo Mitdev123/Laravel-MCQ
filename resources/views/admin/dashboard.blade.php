@@ -82,7 +82,7 @@
                         </p>
 
                         <form method="POST"
-                            action="{{ route('student.exam.start', $exam) }}">
+                            action="{{ route('student.exams.start', $exam) }}">
                             @csrf
                             <button class="btn btn-primary">
                                 Start Examination

@@ -8,11 +8,17 @@ use Symfony\Component\HttpFoundation\Response;
 
 class StudentMiddleware
 {
-    public function handle(Request $request, Closure $next): Response
-    {
-        if (! $request->user() ||
-            $request->user()->role !== 'student') {
-            abort(403, 'Student access only.');
+    public function handle(
+        Request $request,
+        Closure $next
+    ): Response {
+
+        if (!auth()->check()) {
+            return redirect()->route('login');
+        }
+
+        if (auth()->user()->role !== 'student') {
+            abort(403, 'STUDENT ACCESS ONLY.');
         }
 
         return $next($request);

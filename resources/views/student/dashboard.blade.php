@@ -3,43 +3,88 @@
 @section('title', 'Student Dashboard')
 @section('heading', 'Student Dashboard')
 
+@extends('layouts.student')
+
 @section('content')
 
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card stat-card p-4">
-            <p class="text-muted">Available Exams</p>
+    <h1>Welcome to Student Dashboard</h1>
+
+@endsection
+
+@section('content')
+
+<div class="row">
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm p-3">
+            <h6>Available Exams</h6>
             <h2>{{ $examCount }}</h2>
         </div>
     </div>
 
-    <div class="col-md-4">
-        <div class="card stat-card p-4">
-            <p class="text-muted">Completed Attempts</p>
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm p-3">
+            <h6>Total Attempts</h6>
             <h2>{{ $attemptCount }}</h2>
         </div>
     </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm p-3">
+            <h6>Completed Exams</h6>
+            <h2>{{ $completedCount }}</h2>
+        </div>
+    </div>
+
 </div>
 
-<div class="card border-0 shadow-sm p-3">
-    <h5>Available Examinations</h5>
+<h4 class="mt-4 mb-3">Available Examinations</h4>
 
-    @foreach($availableExams as $exam)
-        <div class="border rounded p-3 mb-2">
-            <h6>{{ $exam->title }}</h6>
+<div class="row">
 
-            <p class="text-muted mb-2">
-                {{ $exam->subject->name }} |
-                {{ $exam->duration }} minutes |
-                {{ $exam->total_questions }} questions
-            </p>
+    @forelse($exams as $exam)
 
-            <a href="{{ route('student.exams.start', $exam) }}"
-               class="btn btn-primary btn-sm">
-                Start Examination
-            </a>
+        <div class="col-md-6 mb-3">
+
+            <div class="card shadow-sm p-3">
+
+                <h5>{{ $exam->title }}</h5>
+
+                <p>
+                    Subject:
+                    {{ $exam->subject->name ?? 'N/A' }}
+                </p>
+
+                <p>
+                    Questions: {{ $exam->total_questions }}
+                </p>
+
+                <p>
+                    Duration:
+                    {{ $exam->duration_minutes
+                        ? $exam->duration_minutes . ' Minutes'
+                        : 'Unlimited' }}
+                </p>
+
+                <a href="{{ route('student.exams.show', $exam->id) }}"
+                   class="btn btn-primary">
+                    View Exam
+                </a>
+
+            </div>
+
         </div>
-    @endforeach
+
+    @empty
+
+        <div class="col-12">
+            <div class="alert alert-info">
+                No examinations available yet.
+            </div>
+        </div>
+
+    @endforelse
+
 </div>
 
 @endsection

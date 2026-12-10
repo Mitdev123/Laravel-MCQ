@@ -11,23 +11,19 @@ class Attempt extends Model
         'exam_id',
         'started_at',
         'expires_at',
-        'submitted_at',
-        'score',
+        'status',
         'correct_answers',
         'wrong_answers',
         'unanswered',
-        'status',
+        'obtained_marks',
+        'submitted_at',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'started_at' => 'datetime',
-            'expires_at' => 'datetime',
-            'submitted_at' => 'datetime',
-            'score' => 'decimal:2',
-        ];
-    }
+    protected $casts = [
+        'started_at' => 'datetime',
+        'expires_at' => 'datetime',
+        'submitted_at' => 'datetime',
+    ];
 
     public function user()
     {

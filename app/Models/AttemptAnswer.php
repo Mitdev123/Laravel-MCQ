@@ -7,29 +7,25 @@ use Illuminate\Database\Eloquent\Model;
 class AttemptAnswer extends Model
 {
     protected $fillable = [
-        'exam_attempt_id',
+        'attempt_id',
         'question_id',
-        'question_option_id',
-        'question_snapshot',
-        'options_snapshot',
+        'selected_answer',
         'is_correct',
-        'marks_awarded',
+        'awarded_marks',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'question_snapshot' => 'array',
-            'options_snapshot' => 'array',
-            'is_correct' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'is_correct' => 'boolean',
+        'awarded_marks' => 'decimal:2',
+    ];
 
     public function attempt()
     {
-        return $this->belongsTo(
-            ExamAttempt::class,
-            'exam_attempt_id'
-        );
+        return $this->belongsTo(Attempt::class);
+    }
+
+    public function question()
+    {
+        return $this->belongsTo(Question::class);
     }
 }
