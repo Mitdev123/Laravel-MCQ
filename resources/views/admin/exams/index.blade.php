@@ -9,7 +9,7 @@
         <h2>Manage Examinations</h2>
 
         <a href="{{ route('admin.exams.create') }}"
-           class="btn btn-primary">
+            class="btn btn-primary">
             + Create New Exam
         </a>
 
@@ -32,29 +32,38 @@
                 </thead>
 
                 <tbody>
+    @forelse($exams as $exam)
+        <tr>
+            <td>{{ $exam->id }}</td>
 
-                    @forelse($exams as $exam)
+            <td>{{ $exam->title }}</td>
 
-                        <tr>
-                            <td>{{ $exam->id }}</td>
-                            <td>{{ $exam->title }}</td>
-                            <td>{{ $exam->subject?->name }}</td>
-                            <td>{{ $exam->type }}</td>
-                            <td>{{ $exam->total_questions }}</td>
-                            <td>{{ $exam->duration_minutes }} Minutes</td>
-                        </tr>
+            <td>{{ $exam->subject->name ?? '-' }}</td>
 
-                    @empty
+            <td>
+                <span class="badge bg-info">
+                    {{ ucfirst($exam->type) }}
+                </span>
+            </td>
 
-                        <tr>
-                            <td colspan="6" class="text-center">
-                                No exams created yet.
-                            </td>
-                        </tr>
+            <td>{{ $exam->total_questions }}</td>
 
-                    @endforelse
+            <td>
+                {{ $exam->duration_minutes
+                    ? $exam->duration_minutes . ' Minutes'
+                    : 'Unlimited' }}
+            </td>
+        </tr>
+    @empty
+        <tr>
+            <td colspan="6" class="text-center">
+                No exams created yet.
+            </td>
+        </tr>
+    @endforelse
 
-                </tbody>
+    
+</tbody>
 
             </table>
 

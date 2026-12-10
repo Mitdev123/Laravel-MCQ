@@ -36,9 +36,10 @@ class Exam extends Model
     public function questions()
     {
         return $this->belongsToMany(
-            Question::class,
-            'exam_questions'
-        )->withPivot('position');
+        Question::class,
+        'exam_questions'
+    )
+    ->withPivot('position', 'marks');
     }
 
     public function attempts()

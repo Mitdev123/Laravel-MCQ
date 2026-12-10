@@ -3,34 +3,39 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\Attempt;
 use App\Models\Exam;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        $user = auth()->user();
+        // Total available examinations
+        $examCount = Exam::where('status', true)->count();
 
-        $exams = Exam::where('status', true)
-            ->with('subject')
+        // Total examinations attempted by this student
+        $attemptCount = Auth::user()
+            ->attempts()
+            ->count();
+
+        // Completed examinations
+        $completedCount = Auth::user()
+            ->attempts()
+            ->where('status', 'submitted')
+            ->count();
+
+        // Available examinations
+        $exams = Exam::with('subject')
+            ->where('status', true)
             ->latest()
             ->take(5)
             ->get();
 
-        $attempts = Attempt::where('user_id', $user->id)
-            ->latest()
-            ->take(10)
-            ->get();
-
-        $totalAttempts = Attempt::where('user_id', $user->id)
-            ->where('status', 'submitted')
-            ->count();
-
         return view('student.dashboard', compact(
-            'exams',
-            'attempts',
-            'totalAttempts'
+            'examCount',
+            'attemptCount',
+            'completedCount',
+            'exams'
         ));
     }
 }
