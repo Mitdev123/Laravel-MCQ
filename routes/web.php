@@ -1,24 +1,20 @@
 
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProfileController;
-
-// Admin Controllers
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\ExamController as AdminExamController;
+// Admin Controllers
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\QuestionImportController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TopicController;
-
-// Student Controllers
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboard;
+// Student Controllers
+use App\Http\Controllers\Student\ExamController;
 use App\Http\Controllers\Student\ExamController as StudentExam;
-use App\Http\Controllers\Student\PracticeController;
-use App\Http\Controllers\Student\ResultController;
-
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -86,18 +82,18 @@ Route::prefix('admin')
 
     });
 
-    Route::prefix('admin')
-    ->name('admin.')
-    ->middleware(['auth'])
-    ->group(function () {
+Route::prefix('admin')
+->name('admin.')
+->middleware(['auth'])
+->group(function () {
 
-        Route::get('/questions/import', [QuestionController::class, 'import'])
-            ->name('questions.import');
+    Route::get('/questions/import', [QuestionController::class, 'import'])
+        ->name('questions.import');
 
-        Route::post('/questions/import', [QuestionController::class, 'processImport'])
-            ->name('questions.import.process');
+    Route::post('/questions/import', [QuestionController::class, 'processImport'])
+        ->name('questions.import.process');
 
-    });
+});
 
 
 // ================= STUDENT ROUTES =================
@@ -119,8 +115,10 @@ Route::prefix('student')
             ->name('exams.show');
 
         // Start Exam
-        Route::post('/exams/{exam}/start', [StudentExam::class, 'start'])
-            ->name('exams.start');
+        Route::post(
+            '/student/exams/{exam}/start',
+            [ExamController::class, 'start']
+        )->name('student.exams.start');
 
         // Attempt Page
         Route::get('/attempts/{attempt}', [StudentExam::class, 'show'])
@@ -157,6 +155,31 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 
+});
+
+
+Route::middleware(['auth'])->prefix('student')->name('student.')->group(function () {
+
+    Route::get('/exams', [ExamController::class, 'index'])
+        ->name('exams.index');
+
+    Route::post('/exams/{exam}/start', [ExamController::class, 'start'])
+        ->name('exams.start');
+
+    Route::get('/attempts/{attempt}', [ExamController::class, 'show'])
+        ->name('exam.show');
+
+    Route::post('/attempts/{attempt}/save-answer', [ExamController::class, 'saveAnswer'])
+        ->name('exam.saveAnswer');
+
+    Route::post('/attempts/{attempt}/submit', [ExamController::class, 'submit'])
+        ->name('exam.submit');
+
+    Route::get('/results', [ExamController::class, 'results'])
+        ->name('results.index');
+
+    Route::get('/results/{attempt}', [ExamController::class, 'result'])
+        ->name('results.show');
 });
 
 

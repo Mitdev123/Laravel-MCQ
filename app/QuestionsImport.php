@@ -34,7 +34,8 @@ class QuestionsImport implements ToCollection, WithHeadingRow
                 $row['option_b'] ?? null,
                 $row['option_c'] ?? null,
                 $row['option_d'] ?? null,
-            ])->filter(fn ($value) => $value !== null && trim((string) $value) !== ''
+            ])->filter(
+                fn ($value) => $value !== null && trim((string) $value) !== ''
             )->values();
 
             if ($options->count() < 2) {

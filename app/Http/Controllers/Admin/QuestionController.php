@@ -212,7 +212,8 @@ class QuestionController extends Controller
         ]);
 
         $correctCount = collect($data['options'])
-            ->filter(fn ($option) => (bool) ($option['is_correct'] ?? false)
+            ->filter(
+                fn ($option) => (bool) ($option['is_correct'] ?? false)
             )
             ->count();
 

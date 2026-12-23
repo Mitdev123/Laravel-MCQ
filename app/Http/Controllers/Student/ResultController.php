@@ -39,7 +39,9 @@ class ResultController extends Controller
         $passed = $percentage >= $attempt->exam->pass_percentage;
 
         return view('student.results.show', compact(
-            'attempt', 'percentage', 'passed'
+            'attempt',
+            'percentage',
+            'passed'
         ));
     }
 }
