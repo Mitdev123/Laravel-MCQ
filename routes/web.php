@@ -1,26 +1,20 @@
 
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProfileController;
-
-// Admin Controllers
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\ExamController as AdminExamController;
+// Admin Controllers
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\QuestionImportController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TopicController;
-
-// Student Controllers
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboard;
-use App\Http\Controllers\Student\ExamController as StudentExam;
-use App\Http\Controllers\Student\PracticeController;
-use App\Http\Controllers\Student\ResultController;
-
+// Student Controllers
 use App\Http\Controllers\Student\ExamController;
-
+use App\Http\Controllers\Student\ExamController as StudentExam;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -88,18 +82,18 @@ Route::prefix('admin')
 
     });
 
-    Route::prefix('admin')
-    ->name('admin.')
-    ->middleware(['auth'])
-    ->group(function () {
+Route::prefix('admin')
+->name('admin.')
+->middleware(['auth'])
+->group(function () {
 
-        Route::get('/questions/import', [QuestionController::class, 'import'])
-            ->name('questions.import');
+    Route::get('/questions/import', [QuestionController::class, 'import'])
+        ->name('questions.import');
 
-        Route::post('/questions/import', [QuestionController::class, 'processImport'])
-            ->name('questions.import.process');
+    Route::post('/questions/import', [QuestionController::class, 'processImport'])
+        ->name('questions.import.process');
 
-    });
+});
 
 
 // ================= STUDENT ROUTES =================
@@ -121,7 +115,8 @@ Route::prefix('student')
             ->name('exams.show');
 
         // Start Exam
-        Route::post('/student/exams/{exam}/start',
+        Route::post(
+            '/student/exams/{exam}/start',
             [ExamController::class, 'start']
         )->name('student.exams.start');
 
