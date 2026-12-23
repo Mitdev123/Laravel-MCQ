@@ -19,10 +19,13 @@
                 {{ $exam->duration }} minutes
             </p>
 
-            <a href="{{ route('student.exams.start', $exam) }}"
-               class="btn btn-primary">
-                Start Now
-            </a>
+            <form action="{{ route('student.exams.start', $exam->id) }}" method="POST">
+            @csrf
+
+            <button type="submit" class="btn btn-primary">
+                Start Exam
+            </button>
+        </form>
         </div>
     </div>
 @endforeach
