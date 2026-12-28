@@ -56,7 +56,7 @@ class ExamController extends Controller
             empty($data['duration_minutes'])) {
             return back()
                 ->withErrors([
-                    'duration_minutes' => 'Please enter exam duration.'
+                    'duration_minutes' => 'Please enter exam duration.',
                 ])
                 ->withInput();
         }
@@ -69,10 +69,9 @@ class ExamController extends Controller
                 $data['total_questions']) {
                 return back()
                     ->withErrors([
-                        'question_ids' =>
-                            'Please select exactly ' .
-                            $data['total_questions'] .
-                            ' questions.'
+                        'question_ids' => 'Please select exactly '.
+                            $data['total_questions'].
+                            ' questions.',
                     ])
                     ->withInput();
             }
@@ -81,16 +80,15 @@ class ExamController extends Controller
                 'id',
                 $data['question_ids']
             )
-            ->where('subject_id', $data['subject_id'])
-            ->where('status', true)
-            ->get();
+                ->where('subject_id', $data['subject_id'])
+                ->where('status', true)
+                ->get();
 
             if ($selectedQuestions->count() !=
                 $data['total_questions']) {
                 return back()
                     ->withErrors([
-                        'question_ids' =>
-                            'Some selected questions are invalid.'
+                        'question_ids' => 'Some selected questions are invalid.',
                     ])
                     ->withInput();
             }
@@ -101,14 +99,13 @@ class ExamController extends Controller
                 'subject_id',
                 $data['subject_id']
             )
-            ->where('status', true)
-            ->count();
+                ->where('status', true)
+                ->count();
 
             if ($availableCount < $data['total_questions']) {
                 return back()
                     ->withErrors([
-                        'total_questions' =>
-                            'Not enough questions available in this subject.'
+                        'total_questions' => 'Not enough questions available in this subject.',
                     ])
                     ->withInput();
             }
@@ -125,8 +122,7 @@ class ExamController extends Controller
                 'type' => $data['type'],
                 'question_mode' => $data['question_mode'],
                 'total_questions' => $data['total_questions'],
-                'duration_minutes' =>
-                    $data['type'] === 'online'
+                'duration_minutes' => $data['type'] === 'online'
                         ? $data['duration_minutes']
                         : null,
                 'negative_marks' => $data['negative_marks'],
@@ -136,10 +132,10 @@ class ExamController extends Controller
                         'subject_id',
                         $data['subject_id']
                     )
-                    ->where('status', true)
-                    ->orderBy('id')
-                    ->limit($data['total_questions'])
-                    ->sum('marks'),
+                        ->where('status', true)
+                        ->orderBy('id')
+                        ->limit($data['total_questions'])
+                        ->sum('marks'),
                 'status' => true,
             ]);
 
@@ -150,10 +146,10 @@ class ExamController extends Controller
                     'subject_id',
                     $data['subject_id']
                 )
-                ->where('status', true)
-                ->inRandomOrder()
-                ->limit($data['total_questions'])
-                ->get();
+                    ->where('status', true)
+                    ->inRandomOrder()
+                    ->limit($data['total_questions'])
+                    ->get();
             }
 
             $syncData = [];
@@ -177,7 +173,7 @@ class ExamController extends Controller
     {
         if ($exam->attempts()->exists()) {
             return back()->withErrors([
-                'exam' => 'This exam already has student attempts.'
+                'exam' => 'This exam already has student attempts.',
             ]);
         }
 

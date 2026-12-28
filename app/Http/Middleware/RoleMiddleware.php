@@ -15,11 +15,11 @@ class RoleMiddleware
         string $role
     ): Response {
 
-        if (!$request->user()) {
+        if (! $request->user()) {
             return redirect()->route('login');
         }
 
-        if (!$request->user()->is_active) {
+        if (! $request->user()->is_active) {
             abort(403, 'Account inactive');
         }
 

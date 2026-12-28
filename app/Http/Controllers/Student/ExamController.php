@@ -7,6 +7,7 @@ use App\Models\Attempt;
 use App\Models\AttemptAnswer;
 use App\Models\Exam;
 use App\Models\Question;
+use App\Models\QuestionOption;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -46,14 +47,14 @@ class ExamController extends Controller
             }
 
             $attempt = Attempt::create([
-            'user_id' => auth()->id(),
-            'exam_id' => $exam->id,
-            'started_at' => now(),
-            'expires_at' => $exam->duration
-                ? now()->addMinutes($exam->duration)
-                : null,
-            'status' => 'in_progress',
-        ]);
+                'user_id' => auth()->id(),
+                'exam_id' => $exam->id,
+                'started_at' => now(),
+                'expires_at' => $exam->duration
+                    ? now()->addMinutes($exam->duration)
+                    : null,
+                'status' => 'in_progress',
+            ]);
 
             foreach ($selected as $question) {
                 AttemptAnswer::create([
@@ -71,70 +72,70 @@ class ExamController extends Controller
         );
     }
 
-public function show(Attempt $attempt)
-{
-    abort_unless(
-        $attempt->user_id == auth()->id(),
-        403
-    );
+    public function show(Attempt $attempt)
+    {
+        abort_unless(
+            $attempt->user_id == auth()->id(),
+            403
+        );
 
-    if ($attempt->status !== 'in_progress') {
-        abort(404, 'Examination attempt not found or already completed.');
+        if ($attempt->status !== 'in_progress') {
+            abort(404, 'Examination attempt not found or already completed.');
+        }
+
+        $attempt->load([
+            'exam.subject',
+            'answers.question.options',
+        ]);
+
+        return view('student.exams.show', compact('attempt'));
     }
-
-    $attempt->load([
-        'exam.subject',
-        'answers.question.options'
-    ]);
-
-    return view('student.exams.show', compact('attempt'));
-}
 
     public function saveAnswer(Request $request, Attempt $attempt)
-{
-    abort_unless($attempt->user_id === auth()->id(), 403);
+    {
+        abort_unless($attempt->user_id === auth()->id(), 403);
 
-    if (
-        $attempt->status !== 'in_progress' ||
-        ($attempt->expires_at &&
-        now()->greaterThanOrEqualTo($attempt->expires_at))
-    ) {
+        if (
+            $attempt->status !== 'in_progress' ||
+            ($attempt->expires_at &&
+            now()->greaterThanOrEqualTo($attempt->expires_at))
+        ) {
+            return response()->json([
+                'message' => 'Examination has ended.',
+            ], 422);
+        }
+
+        $data = $request->validate([
+            'question_id' => 'required|integer',
+            'option_id' => 'nullable|integer',
+        ]);
+
+        $answer = AttemptAnswer::where('attempt_id', $attempt->id)
+            ->where('question_id', $data['question_id'])
+            ->firstOrFail();
+
+        if ($data['option_id']) {
+            $option = QuestionOption::where(
+                'id',
+                $data['option_id']
+            )->where(
+                'question_id',
+                $data['question_id']
+            )->firstOrFail();
+
+            $selected = (string) $option->id;
+        } else {
+            $selected = null;
+        }
+
+        $answer->update([
+            'selected_answer' => $selected,
+        ]);
+
         return response()->json([
-            'message' => 'Examination has ended.',
-        ], 422);
+            'success' => true,
+        ]);
     }
-
-    $data = $request->validate([
-        'question_id' => 'required|integer',
-        'option_id' => 'nullable|integer',
-    ]);
-
-    $answer = AttemptAnswer::where('attempt_id', $attempt->id)
-        ->where('question_id', $data['question_id'])
-        ->firstOrFail();
-
-    if ($data['option_id']) {
-        $option = \App\Models\QuestionOption::where(
-            'id',
-            $data['option_id']
-        )->where(
-            'question_id',
-            $data['question_id']
-        )->firstOrFail();
-
-        $selected = (string) $option->id;
-    } else {
-        $selected = null;
-    }
-
-    $answer->update([
-        'selected_answer' => $selected,
-    ]);
-
-    return response()->json([
-        'success' => true,
-    ]);
-}
 
     public function submit(Attempt $attempt)
     {
@@ -209,37 +210,33 @@ public function show(Attempt $attempt)
         });
     }
 
+    public function results()
+    {
+        $attempts = auth()->user()
+            ->attempts()
+            ->with('exam')
+            ->whereIn('status', ['submitted', 'expired'])
+            ->latest()
+            ->paginate(15);
 
-public function results()
-{
-    $attempts = auth()->user()
-        ->attempts()
-        ->with('exam')
-        ->whereIn('status', ['submitted', 'expired'])
-        ->latest()
-        ->paginate(15);
-
-    return view('student.results.index', compact('attempts'));
-}
-
-public function result($attempt)
-{
-    $attempt = auth()->user()
-        ->attempts()
-        ->with([
-            'exam',
-            'answers.question.options',
-            'answers.selectedOption'
-        ])
-        ->findOrFail($attempt);
-
-    if (!in_array($attempt->status, ['submitted', 'expired'])) {
-        abort(403, 'Result is not available yet.');
+        return view('student.results.index', compact('attempts'));
     }
 
-    return view('student.exams.result', compact('attempt'));
-}
+    public function result($attempt)
+    {
+        $attempt = auth()->user()
+            ->attempts()
+            ->with([
+                'exam',
+                'answers.question.options',
+                'answers.selectedOption',
+            ])
+            ->findOrFail($attempt);
 
+        if (! in_array($attempt->status, ['submitted', 'expired'])) {
+            abort(403, 'Result is not available yet.');
+        }
 
-
+        return view('student.exams.result', compact('attempt'));
+    }
 }

@@ -13,7 +13,7 @@ class StudentMiddleware
         Closure $next
     ): Response {
 
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             return redirect()->route('login');
         }
 
