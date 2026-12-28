@@ -7,6 +7,7 @@ use App\Models\Attempt;
 use App\Models\AttemptAnswer;
 use App\Models\Exam;
 use App\Models\Question;
+use App\Models\QuestionOption;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -46,14 +47,14 @@ class ExamController extends Controller
             }
 
             $attempt = Attempt::create([
-            'user_id' => auth()->id(),
-            'exam_id' => $exam->id,
-            'started_at' => now(),
-            'expires_at' => $exam->duration
-                ? now()->addMinutes($exam->duration)
-                : null,
-            'status' => 'in_progress',
-        ]);
+                'user_id' => auth()->id(),
+                'exam_id' => $exam->id,
+                'started_at' => now(),
+                'expires_at' => $exam->duration
+                    ? now()->addMinutes($exam->duration)
+                    : null,
+                'status' => 'in_progress',
+            ]);
 
             foreach ($selected as $question) {
                 AttemptAnswer::create([
@@ -84,7 +85,7 @@ class ExamController extends Controller
 
         $attempt->load([
             'exam.subject',
-            'answers.question.options'
+            'answers.question.options',
         ]);
 
         return view('student.exams.show', compact('attempt'));
@@ -114,7 +115,7 @@ class ExamController extends Controller
             ->firstOrFail();
 
         if ($data['option_id']) {
-            $option = \App\Models\QuestionOption::where(
+            $option = QuestionOption::where(
                 'id',
                 $data['option_id']
             )->where(
@@ -209,7 +210,6 @@ class ExamController extends Controller
         });
     }
 
-
     public function results()
     {
         $attempts = auth()->user()
@@ -229,17 +229,14 @@ class ExamController extends Controller
             ->with([
                 'exam',
                 'answers.question.options',
-                'answers.selectedOption'
+                'answers.selectedOption',
             ])
             ->findOrFail($attempt);
 
-        if (!in_array($attempt->status, ['submitted', 'expired'])) {
+        if (! in_array($attempt->status, ['submitted', 'expired'])) {
             abort(403, 'Result is not available yet.');
         }
 
         return view('student.exams.result', compact('attempt'));
     }
-
-
-
 }

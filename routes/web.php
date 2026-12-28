@@ -20,7 +20,6 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-
 // Dashboard Redirect
 Route::middleware('auth')->group(function () {
 
@@ -31,7 +30,6 @@ Route::middleware('auth')->group(function () {
     })->name('dashboard');
 
 });
-
 
 // ================= ADMIN ROUTES =================
 
@@ -83,18 +81,17 @@ Route::prefix('admin')
     });
 
 Route::prefix('admin')
-->name('admin.')
-->middleware(['auth'])
-->group(function () {
+    ->name('admin.')
+    ->middleware(['auth'])
+    ->group(function () {
 
-    Route::get('/questions/import', [QuestionController::class, 'import'])
-        ->name('questions.import');
+        Route::get('/questions/import', [QuestionController::class, 'import'])
+            ->name('questions.import');
 
-    Route::post('/questions/import', [QuestionController::class, 'processImport'])
-        ->name('questions.import.process');
+        Route::post('/questions/import', [QuestionController::class, 'processImport'])
+            ->name('questions.import.process');
 
-});
-
+    });
 
 // ================= STUDENT ROUTES =================
 
@@ -141,7 +138,6 @@ Route::prefix('student')
 
     });
 
-
 // ================= PROFILE ROUTES =================
 
 Route::middleware('auth')->group(function () {
@@ -156,7 +152,6 @@ Route::middleware('auth')->group(function () {
         ->name('profile.destroy');
 
 });
-
 
 Route::middleware(['auth'])->prefix('student')->name('student.')->group(function () {
 
@@ -181,6 +176,5 @@ Route::middleware(['auth'])->prefix('student')->name('student.')->group(function
     Route::get('/results/{attempt}', [ExamController::class, 'result'])
         ->name('results.show');
 });
-
 
 require __DIR__.'/auth.php';

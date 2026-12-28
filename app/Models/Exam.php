@@ -39,7 +39,7 @@ class Exam extends Model
             Question::class,
             'exam_questions'
         )
-    ->withPivot('position', 'marks');
+            ->withPivot('position', 'marks');
     }
 
     public function attempts()
